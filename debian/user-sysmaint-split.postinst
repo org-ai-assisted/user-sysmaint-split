@@ -154,6 +154,9 @@ case "$1" in
 
       ## Configure services
       configure_sysmaint_services
+
+      ## Weave the sysmaint-home-exec pam profile into the session stack.
+      pam-auth-update --package
       ;;
    *)
       ;;
