@@ -3,11 +3,3 @@
 
 ## Allow user 'sysmaint' to use sudo's -D option.
 Defaults:sysmaint   runcwd=*
-
-## systemcheck's authentic sudo-escalation probe. Lets 'sysmaint' run ONLY the
-## inert probe command (test -x on a fixed path -- no writes, no exec, args pinned)
-## as root WITHOUT a password, so systemcheck's non-interactive check-sudo-sysmaint
-## can run. Keyed on the 'sysmaint' USER (not %sudo), so it does not depend on the
-## supplementary 'sudo' group that privleapd drops. Grants effectively nothing
-## beyond 'sysmaint's existing (password-gated) full sudo.
-sysmaint ALL=(root) NOPASSWD: /usr/bin/test -x /usr/bin/test
