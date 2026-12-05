@@ -1,0 +1,62 @@
+#!/bin/bash
+
+## Copyright (C) 2025 - 2025 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+## style-ok: no-has - self-contained; runs via pam_exec with a minimal environment.
+## style-ok: R-003 - 3-space indent to match the user-sysmaint-split helpers.
+
+## Layer the /home/sysmaint exec exception for the sysmaint admin account.
+##
+## remount-secure keeps /home noexec system-wide at level 3, but the sysmaint
+## admin must exec from its own home. This runs as root via pam_exec in the
+## session stack (Priority 95, after pam_mkhomedir at Priority 100 created the
+## home), inside the session's pam_namespace-unshared mount namespace, so the
+## exec bind-remount is session-local to sysmaint. Idempotent and
+## auto-detecting: a strict no-op unless /home/sysmaint exists and is currently
+## noexec. remount-secure stays generic (no /home/sysmaint target), so a later
+## non-recursive /home remount never clobbers this separate bind mount.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+set -o errtrace
+shopt -s inherit_errexit
+shopt -s shift_verbose
+export LC_ALL=C
+
+## pam_exec may run with a minimal PATH; resolve mount/findmnt/grep reliably.
+PATH='/usr/sbin:/usr/bin:/sbin:/bin'
+
+## pam_exec runs the helper on session open and close; only act on open.
+if [ "${PAM_TYPE:-}" = 'close_session' ]; then
+   exit 0
+fi
+
+## Only for the sysmaint account's own login.
+if [ "${PAM_USER:-}" != 'sysmaint' ]; then
+   exit 0
+fi
+
+home_folder='/home/sysmaint'
+
+## pam_mkhomedir has not created the home yet, or it was removed.
+if [ ! -d "${home_folder}" ]; then
+   exit 0
+fi
+
+## Only act when the home is currently noexec (remount-secure level 3).
+mount_options="$(findmnt --noheadings --output options --target "${home_folder}" || true)"
+case ",${mount_options}," in
+   *,noexec,*)
+      true "INFO: '${home_folder}' is noexec; applying the exec exception."
+      ;;
+   *)
+      exit 0
+      ;;
+esac
+
+## Session-local exec exception: bind the home onto itself, then remount it
+## dropping noexec while keeping the nosuid,nodev baseline.
+mount --bind -- "${home_folder}" "${home_folder}"
+mount --options remount,bind,nosuid,nodev -- "${home_folder}" "${home_folder}"
