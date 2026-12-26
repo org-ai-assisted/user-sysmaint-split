@@ -1,0 +1,7 @@
+Name: Remount sysmaint home dir exec for the sysmaint admin account (by package user-sysmaint-split)
+Default: yes
+Priority: 95
+Session-Type: Additional
+Session-Interactive-Only: yes
+Session:
+	optional	pam_exec.so quiet /usr/libexec/user-sysmaint-split/sysmaint-home-remount-exec

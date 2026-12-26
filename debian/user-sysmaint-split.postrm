@@ -40,6 +40,10 @@ case "$1" in
       ;;
 esac
 
+if command -v pam-auth-update >/dev/null 2>&1; then
+   pam-auth-update --package
+fi
+
 if command -v update-grub >/dev/null 2>&1; then
    update-grub || \
       echo "$DPKG_MAINTSCRIPT_PACKAGE $DPKG_MAINTSCRIPT_NAME ERROR: Running \
