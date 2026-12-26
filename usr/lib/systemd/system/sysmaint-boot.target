@@ -176,8 +176,5 @@ Wants=qubes-whonix-redirect-9050.service
 Wants=qubes-whonix-postinit.service
 Wants=qubes-meminfo-writer.service
 
-## ram-wipe
-Wants=ram-wipe-kexec-prepare.service
-
 Before=rads.service
 After=basic.target network.target systemd-user-sessions.service
