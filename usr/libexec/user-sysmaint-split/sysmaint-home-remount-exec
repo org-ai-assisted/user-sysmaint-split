@@ -57,7 +57,10 @@ case ",${mount_options}," in
 esac
 
 ## Without pam_namespace, the mounts below would apply to the whole system.
-if [ "$(readlink -- /proc/self/ns/mnt)" = "$(readlink -- /proc/1/ns/mnt)" ]; then
+## Separate assignments: inside the condition, errexit would ignore a failed readlink.
+system_namespace="$(readlink -- /proc/1/ns/mnt)"
+session_namespace="$(readlink -- /proc/self/ns/mnt)"
+if [ "${session_namespace}" = "${system_namespace}" ]; then
    printf '%s\n' "$0: ERROR: not in a private mount namespace; '${home_folder}' stays noexec." >&2
    exit 1
 fi
