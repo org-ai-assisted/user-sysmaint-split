@@ -57,6 +57,7 @@ case ",${mount_options}," in
 esac
 
 ## Session-local exec exception: bind the home onto itself, then remount it
-## dropping noexec while keeping the nosuid,nodev baseline.
+## dropping noexec while keeping the nosuid,nodev baseline. 'exec' must be named:
+## mount(8) keeps the old 'noexec' otherwise, and still succeeds.
 mount --bind -- "${home_folder}" "${home_folder}"
-mount --options remount,bind,nosuid,nodev -- "${home_folder}" "${home_folder}"
+mount --options remount,bind,exec,nosuid,nodev -- "${home_folder}" "${home_folder}"
