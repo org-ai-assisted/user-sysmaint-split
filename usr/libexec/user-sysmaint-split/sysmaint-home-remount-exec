@@ -56,6 +56,12 @@ case ",${mount_options}," in
       ;;
 esac
 
+## Without pam_namespace, the mounts below would apply to the whole system.
+if [ "$(readlink -- /proc/self/ns/mnt)" = "$(readlink -- /proc/1/ns/mnt)" ]; then
+   printf '%s\n' "$0: ERROR: not in a private mount namespace; '${home_folder}' stays noexec." >&2
+   exit 1
+fi
+
 ## Session-local exec exception: bind the home onto itself, then remount it
 ## dropping noexec while keeping the nosuid,nodev baseline. 'exec' must be named:
 ## mount(8) keeps the old 'noexec' otherwise, and still succeeds.
