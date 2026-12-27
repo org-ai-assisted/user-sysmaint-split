@@ -7,10 +7,6 @@
 ## workflow runtime.
 
 dist-ai-tests:
-  ## sysmaint-session and sysmaint-session-wayland source helper-scripts
-  ## (light_sleep.bsh, has.bsh, ...) by the '${HELPER_SCRIPTS_PATH:-}' path
-  ## with a relative '# shellcheck source=' directive. Provide helper-scripts
-  ## as the repo sibling so the pre-push-static gate's shellcheck FOLLOWS the
-  ## source instead of emitting SC1091 -- no per-line
-  ## '# shellcheck disable=SC1091'.
+  ## The scripts under test source helper-scripts; safe-rm is used by the tests.
   helper-scripts: true
+  apt-packages: "safe-rm"
