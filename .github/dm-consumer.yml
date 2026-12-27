@@ -7,6 +7,6 @@
 ## workflow runtime.
 
 dist-ai-tests:
-  ## The scripts under test source helper-scripts; safe-rm is used by the tests.
+  ## The scripts under test source helper-scripts. The tests use the packages.
   helper-scripts: true
-  apt-packages: "safe-rm"
+  apt-packages: "safe-rm bubblewrap"
