@@ -3,7 +3,7 @@
 ## Copyright (C) 2024 - 2025 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
 ## See the file COPYING for copying conditions.
 
-## DPKG_MAINTSCRIPT_* provided by the dpkg maintainer-script environment
+## DPKG_MAINTSCRIPT_* provided by the dpkg maintainer-script environment.
 # shellcheck disable=SC2154
 
 ## style-ok: no-strict -- Debian maintainer script.
@@ -137,7 +137,6 @@ true "INFO: debhelper beginning here."
 true "INFO: Done with debhelper."
 
 case "$1" in
-   ## abort-remove: the prerm has already undone these steps, but the package stays.
    configure|abort-remove)
       deb-systemd-helper enable sysmaint-boot.service
       deb-systemd-helper enable sysmaint-boot-cleanup.service
@@ -162,7 +161,7 @@ case "$1" in
       ## Configure services
       configure_sysmaint_services
 
-      ## Weave the sysmaint-home-exec pam profile into the session stack.
+      ## Configure PAM
       pam-auth-update --package
       ;;
    *)
