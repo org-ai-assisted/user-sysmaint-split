@@ -358,10 +358,6 @@ handle_boot() {
 
    printf "%s\n" "INFO: Qubes OS detected. Installing volatile qrexec blacklist." >&2
 
-   ## qrexec searches /run/qubes-rpc FIRST, so a shim here shadows the real
-   ## /etc/qubes-rpc/<service> and denies the RPC. If /run/qubes-rpc is absent the
-   ## copy fails and the service resolves to its real /etc handler instead --
-   ## fail-OPEN. Create the directory first so the block is always installed.
    mkdir --parents -- /run/qubes-rpc
 
    local rpc_config_file
