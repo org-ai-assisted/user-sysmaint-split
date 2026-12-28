@@ -8,6 +8,9 @@ set -o errexit
 set -o nounset
 set -o errtrace
 set -o pipefail
+shopt -s inherit_errexit
+shopt -s shift_verbose
+export LC_ALL=C
 
 printf "%s\n" "$0: INFO: START" >&2
 
@@ -19,11 +22,11 @@ error_handler() {
    printf "%s\n" "\
 ###
 $0: ERROR:
-BASH_COMMAND: '$BASH_COMMAND'
-failed with exit code '$last_exit_code'.
+BASH_COMMAND: '${BASH_COMMAND}'
+failed with exit code '${last_exit_code}'.
 ###" >&2
    light_sleep 5
-   exit "$last_exit_code"
+   exit "${last_exit_code}"
 }
 
 trap error_handler ERR
@@ -32,13 +35,13 @@ exit_handler() {
    local exit_code="$?"
    printf "%s\n" "INFO: If installed, rads (Ram Adjusted Desktop Starter) should be starting, ok." >&2
    printf "%s\n" "INFO: (Because sysmaint-boot.target runs 'Before=rads.service' and 'Wants=rads.service'.)" >&2
-   if [ "$exit_code" = "0" ]; then
-      printf "%s\n" "$0: END: with OK exit code: '$exit_code'" >&2
+   if [ "${exit_code}" = "0" ]; then
+      printf "%s\n" "$0: END: with OK exit code: '${exit_code}'" >&2
    else
-      printf "%s\n" "$0: END: with ERROR exit code: '$exit_code'" >&2
+      printf "%s\n" "$0: END: with ERROR exit code: '${exit_code}'" >&2
       light_sleep 5
    fi
-   exit "$exit_code"
+   exit "${exit_code}"
 }
 
 trap exit_handler EXIT
@@ -142,11 +145,11 @@ write_lightdm_sysmaint_default_session_config() {
       if [ "${sysmaint_session_wayland}" = 'yes' ]; then
          printf "%s\n" "[Desktop]
 Session=sysmaint-session-wayland" \
-            | $sudo_to_sysmaint -- sponge -- '/home/sysmaint/.dmrc'
+            | ${sudo_to_sysmaint} -- sponge -- '/home/sysmaint/.dmrc'
       else
          printf "%s\n" "[Desktop]
 Session=sysmaint-session" \
-            | $sudo_to_sysmaint -- sponge -- '/home/sysmaint/.dmrc'
+            | ${sudo_to_sysmaint} -- sponge -- '/home/sysmaint/.dmrc'
       fi
       printf "%s\n" "INFO: Created file: '/home/sysmaint/.dmrc'" >&2
    else
@@ -355,6 +358,12 @@ handle_boot() {
 
    printf "%s\n" "INFO: Qubes OS detected. Installing volatile qrexec blacklist." >&2
 
+   ## qrexec searches /run/qubes-rpc FIRST, so a shim here shadows the real
+   ## /etc/qubes-rpc/<service> and denies the RPC. If /run/qubes-rpc is absent the
+   ## copy fails and the service resolves to its real /etc handler instead --
+   ## fail-OPEN. Create the directory first so the block is always installed.
+   mkdir --parents -- /run/qubes-rpc
+
    local rpc_config_file
    while read -r rpc_config_file; do
       cp -- '/usr/libexec/user-sysmaint-split/qubes-rpc-block' "/run/qubes-rpc/${rpc_config_file}"
@@ -416,9 +425,15 @@ sysmaint_boot() {
    local mode="${1-}"
    parse_user_sysmaint_split_config
    case "${mode}" in
-      'handle-boot') handle_boot;;
-      'cleanup-autologin') restore_pre_sysmaint_autologin_config;;
-      'remove-sysmaint-qubes') remove_sysmaint_qubes;;
+      'handle-boot')
+         handle_boot
+         ;;
+      'cleanup-autologin')
+         restore_pre_sysmaint_autologin_config
+         ;;
+      'remove-sysmaint-qubes')
+         remove_sysmaint_qubes
+         ;;
       'query-sysmaint-autologin')
          trap "" EXIT
          printf "%s\n" "${sysmaint_autologin}"

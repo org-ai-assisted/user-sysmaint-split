@@ -12,6 +12,8 @@ true "
 "
 
 if [ "$1" = 'remove' ]; then
+   true "INFO: Removing the sysmaint-home-exec pam profile."
+   pam-auth-update --package --remove sysmaint-home-exec
    true "INFO: Fixing autologin if needed."
    /usr/libexec/user-sysmaint-split/sysmaint-boot cleanup-autologin
    true "INFO: Done fixing autologin if needed."
