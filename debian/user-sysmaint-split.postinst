@@ -3,6 +3,12 @@
 ## Copyright (C) 2024 - 2025 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
 ## See the file COPYING for copying conditions.
 
+## DPKG_MAINTSCRIPT_* provided by the dpkg maintainer-script environment.
+# shellcheck disable=SC2154
+
+## style-ok: no-strict -- Debian maintainer script.
+## style-ok: no-has -- Debian maintainer script.
+
 if [ -f /usr/libexec/helper-scripts/pre.bsh ]; then
    # shellcheck source=../../helper-scripts/usr/libexec/helper-scripts/pre.bsh
    source /usr/libexec/helper-scripts/pre.bsh
@@ -13,11 +19,11 @@ if [ -f /usr/libexec/helper-scripts/boot-session-detection.bsh ]; then
    source /usr/libexec/helper-scripts/boot-session-detection.bsh
 fi
 
-set -e
+set -o errexit
 
 true "
 #####################################################################
-## INFO: BEGIN: $DPKG_MAINTSCRIPT_PACKAGE $DPKG_MAINTSCRIPT_NAME $*
+## INFO: BEGIN: ${DPKG_MAINTSCRIPT_PACKAGE} ${DPKG_MAINTSCRIPT_NAME} $*
 #####################################################################
 "
 
@@ -100,8 +106,6 @@ configure_sysmaint_services() {
    ## sessions.
    local service_list
    service_list=(
-      'ensure-shutdown.service'
-      'ensure-shutdown-trigger.service'
       'emerg-shutdown.service'
       'firewalld.service'
       'mullvad-daemon.service'
@@ -131,7 +135,7 @@ true "INFO: debhelper beginning here."
 true "INFO: Done with debhelper."
 
 case "$1" in
-   configure)
+   configure|abort-remove)
       deb-systemd-helper enable sysmaint-boot.service
       deb-systemd-helper enable sysmaint-boot-cleanup.service
       deb-systemd-helper enable sysmaint-boot-unrestricted-qubes.service
@@ -154,6 +158,9 @@ case "$1" in
 
       ## Configure services
       configure_sysmaint_services
+
+      ## Configure PAM
+      pam-auth-update --package
       ;;
    *)
       ;;
@@ -165,8 +172,8 @@ esac
 
 if command -v update-grub >/dev/null 2>&1; then
    update-grub || \
-      echo "$DPKG_MAINTSCRIPT_PACKAGE $DPKG_MAINTSCRIPT_NAME ERROR: Running \
-'update-grub' failed with exit code $?. $DPKG_MAINTSCRIPT_PACKAGE is most \
+      printf '%s\n' "${DPKG_MAINTSCRIPT_PACKAGE} ${DPKG_MAINTSCRIPT_NAME} ERROR: Running \
+'update-grub' failed with exit code $?. ${DPKG_MAINTSCRIPT_PACKAGE} is most \
 likely only the trigger, not the cause. Unless you know this is not an issue, \
 you should fix running 'update-grub', otherwise your system might no longer \
 boot." >&2
@@ -174,7 +181,7 @@ fi
 
 true "
 #####################################################################
-## INFO: END  : $DPKG_MAINTSCRIPT_PACKAGE $DPKG_MAINTSCRIPT_NAME $*
+## INFO: END  : ${DPKG_MAINTSCRIPT_PACKAGE} ${DPKG_MAINTSCRIPT_NAME} $*
 #####################################################################
 "
 

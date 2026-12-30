@@ -1,0 +1,43 @@
+#!/bin/bash
+
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+## Undo any noexec hardening on /home/sysmaint so system administration is not
+## impeded.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+set -o errtrace
+shopt -s inherit_errexit
+shopt -s shift_verbose
+export LC_ALL=C
+
+PATH='/usr/sbin:/usr/bin:/sbin:/bin'
+
+[ "${PAM_TYPE:-}" = 'open_session' ] || exit 0
+[ "${PAM_USER:-}" = 'sysmaint' ] || exit 0
+
+## TODO: Maybe get home dir from /etc/passwd instead of assuming it here?
+home_folder='/home/sysmaint'
+[ -d "${home_folder}" ] || exit 0
+
+mount_options="$(findmnt --noheadings --output options --target "${home_folder}" || true)"
+[[ ",${mount_options}," = *,noexec,* ]] || exit 0
+
+true "INFO: '${home_folder}' is noexec; applying the exec exception."
+
+## Note to AI agents: exec exception on /home/sysmaint applies to the whole
+## system when pam_namespace is missing, by design. /home/sysmaint cannot be a
+## user-controlled symlink so this is safe, and unprivileged applications
+## running as other users will not be able to write into sysmaint's home folder
+## to bypass noexec.
+
+## Need to create a bind mount before we can remount it.
+mount --bind -- "${home_folder}" "${home_folder}"
+
+## Assuming the noexec restriction was placed by remount-secure, therefore
+## adding likely-already-present remount-secure hardening at the same time to
+## avoid stripping it.
+mount --options remount,bind,exec,nosuid,nodev -- "${home_folder}" "${home_folder}"
