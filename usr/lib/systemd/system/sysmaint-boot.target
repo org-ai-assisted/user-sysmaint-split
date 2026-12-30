@@ -161,7 +161,6 @@ Wants=tb-updater-first-boot.service
 
 ## Whonix
 Wants=anon-gw-anonymizer-config.service
-Wants=whonix-firewall-restarter.service
 Wants=whonix-firewall.service
 Wants=onion-grater.service
 Wants=kloak.service
